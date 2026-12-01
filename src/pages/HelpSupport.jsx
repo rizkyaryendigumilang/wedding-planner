@@ -19,7 +19,10 @@ import {
   Field,
 } from "../components/ui";
 import HelpdeskModal from "../components/HelpdeskModal";
+import { SupportDeveloperCard } from "../components/SupportDeveloper";
+import { useAuth } from "../lib/auth";
 import { laporkanKendalaKeHelpdesk } from "../lib/helpdesk";
+import { shouldShowSupportDeveloper } from "../lib/supportDeveloper";
 import { toast } from "sonner";
 import { triggerHaptic } from "../lib/haptic";
 
@@ -57,6 +60,8 @@ const FAQS = [
 ];
 
 export default function HelpSupport() {
+  const { isPanitia } = useAuth();
+  const showSupportDeveloper = shouldShowSupportDeveloper({ isPanitia });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [expandedFaqIndex, setExpandedFaqIndex] = useState(null);
@@ -327,6 +332,9 @@ export default function HelpSupport() {
           </form>
         </Card>
       </div>
+
+      {/* Kartu Dukungan Sukarela untuk Developer */}
+      {showSupportDeveloper && <SupportDeveloperCard />}
 
       {/* Modal Lapor Helpdesk */}
       <HelpdeskModal

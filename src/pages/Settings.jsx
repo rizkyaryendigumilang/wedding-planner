@@ -58,6 +58,8 @@ import IntegrationsTab from "./settings/IntegrationsTab";
 import BackupTab from "./settings/BackupTab";
 import { Avatar } from "../components/Avatar";
 import { PWAInstallButton, PWAInstallBanner } from "../components/PWAInstallPrompt";
+import { SupportDeveloperCard } from "../components/SupportDeveloper";
+import { shouldShowSupportDeveloper } from "../lib/supportDeveloper";
 import { useWedding, DEFAULT_WA_TEMPLATE } from "../lib/weddingData";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
@@ -2303,6 +2305,11 @@ export default function Settings() {
                 <span>Terhubung ke VPS Helpdesk: <code className="font-mono text-[10px] text-ink-muted">https://43.156.236.102/helpdesk</code></span>
               </div>
             </Card>
+
+            {/* Support Developer (Dukungan Sukarela) */}
+            {shouldShowSupportDeveloper({ isPanitia }) && (
+              <SupportDeveloperCard compact />
+            )}
           </motion.div>
         )}
       </div>

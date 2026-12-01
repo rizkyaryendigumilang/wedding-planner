@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { RefreshCw, LogOut, MoreHorizontal, X, Pencil, AlertTriangle, WifiOff, LifeBuoy, Bell } from "lucide-react";
+import { RefreshCw, LogOut, MoreHorizontal, X, Pencil, AlertTriangle, WifiOff, LifeBuoy, Bell, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useWedding } from "../lib/weddingData";
 import { useAuth } from "../lib/auth";
@@ -13,7 +13,9 @@ import { EASE_EXPO_OUT, EASE_POWER_IN } from "../lib/motion";
 import { useModalA11y } from "../lib/useModalA11y";
 import HelpdeskModal from "./HelpdeskModal";
 import NotificationCenterModal from "./NotificationCenterModal";
+import { SupportDeveloperModal } from "./SupportDeveloper";
 import { generateNotifications } from "../lib/notifications";
+import { shouldShowSupportDeveloper } from "../lib/supportDeveloper";
 
 const WEDDING_DATE = "2028-02-17";
 
@@ -21,9 +23,11 @@ export default function Layout() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [notifModalOpen, setNotifModalOpen] = useState(false);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
   const weddingData = useWedding();
   const { couple, reload, loading, isLiveConnected } = weddingData;
   const { user, logout, isSuperuser, isPanitia, isDemo, demoDaysLeft } = useAuth();
+  const showSupportDeveloper = shouldShowSupportDeveloper({ isPanitia });
   const { isDark, toggle: toggleTheme } = useTheme();
   const location = useLocation();
 
@@ -272,6 +276,13 @@ export default function Layout() {
             label="Bantuan & Dukungan"
             onClick={() => setHelpModalOpen(true)}
           />
+          {showSupportDeveloper && (
+            <SidebarAction
+              icon={<Heart size={17} />}
+              label="Dukung Developer"
+              onClick={() => setSupportModalOpen(true)}
+            />
+          )}
           <SidebarAction
             icon={<LogOut size={17} />}
             label="Keluar"
@@ -503,6 +514,16 @@ export default function Layout() {
                       setHelpModalOpen(true);
                     }}
                   />
+                  {showSupportDeveloper && (
+                    <SheetAction
+                      icon={<Heart size={18} />}
+                      label="Dukung Developer"
+                      onClick={() => {
+                        setSheetOpen(false);
+                        setSupportModalOpen(true);
+                      }}
+                    />
+                  )}
                   <SheetAction
                     icon={<LogOut size={18} />}
                     label="Keluar"
@@ -531,6 +552,14 @@ export default function Layout() {
         isOpen={notifModalOpen}
         onClose={() => setNotifModalOpen(false)}
       />
+
+      {/* Modal Dukungan Sukarela Developer */}
+      {showSupportDeveloper && (
+        <SupportDeveloperModal
+          isOpen={supportModalOpen}
+          onClose={() => setSupportModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
