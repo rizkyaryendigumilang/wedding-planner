@@ -1,6 +1,7 @@
 import PocketBase from "pocketbase";
 
 const VPS_HOST = "43.156.236.102";
+const VPS_OAUTH_HOST = "43.156.236.102.sslip.io";
 
 /**
  * Memeriksa apakah suatu hostname merupakan VPS ini (baik via IP langsung maupun domain FQDN seperti sslip.io).
@@ -142,6 +143,14 @@ const rewritePbUrl = (urlStr) => {
         .replace(/^\/api\//, "/wedding-api/")
         .replace(/^\/api$/, "/wedding-api");
       u.pathname = pathname;
+
+      // Kanonisasi hostname callback OAuth2 pada VPS agar GitHub & Google
+      // (baik dari raw IP, domain sslip/nip.io, maupun APK/IPA mobile) selalu mengirim
+      // satu redirect_uri yang seragam: https://43.156.236.102.sslip.io/wedding-api/oauth2-redirect
+      if (pathname === "/wedding-api/oauth2-redirect" && isVpsHostname(u.hostname)) {
+        u.hostname = VPS_OAUTH_HOST;
+      }
+
       return u.toString();
     }
     return urlStr
@@ -170,4 +179,12 @@ pb.beforeSend = (url, options) => {
 };
 
 export default pb;
-export { PB_URL, getEffectivePbUrl, normalizePbUrl, rewritePbUrl, isVpsPublicProxy, isVpsHostname };
+export {
+  PB_URL,
+  VPS_OAUTH_HOST,
+  getEffectivePbUrl,
+  normalizePbUrl,
+  rewritePbUrl,
+  isVpsPublicProxy,
+  isVpsHostname,
+};

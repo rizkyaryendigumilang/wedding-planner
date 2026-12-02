@@ -70,6 +70,21 @@ describe("pocketbase.js unit tests", () => {
       expect(rewritePbUrl(duplicate2)).toBe("https://43.156.236.102/wedding-api/collections");
     });
 
+    it("canonicalizes VPS OAuth2 redirect URL to sslip.io FQDN for GitHub & Google consistency", () => {
+      expect(rewritePbUrl("https://43.156.236.102/api/oauth2-redirect")).toBe(
+        "https://43.156.236.102.sslip.io/wedding-api/oauth2-redirect"
+      );
+      expect(rewritePbUrl("https://43.156.236.102.sslip.io/api/oauth2-redirect")).toBe(
+        "https://43.156.236.102.sslip.io/wedding-api/oauth2-redirect"
+      );
+      expect(rewritePbUrl("https://43.156.236.102.nip.io/api/oauth2-redirect")).toBe(
+        "https://43.156.236.102.sslip.io/wedding-api/oauth2-redirect"
+      );
+      expect(rewritePbUrl("http://127.0.0.1:8090/api/oauth2-redirect")).toBe(
+        "http://127.0.0.1:8090/api/oauth2-redirect"
+      );
+    });
+
     it("leaves local development and non-VPS URLs untouched", () => {
       const local = "http://127.0.0.1:8090/api/collections/couples";
       expect(rewritePbUrl(local)).toBe(local);

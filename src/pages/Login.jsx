@@ -217,17 +217,6 @@ export default function Login() {
     setBusy(true);
     setBusyProvider(providerName);
     try {
-      // Kebijakan Google OAuth 2.0 melarang raw IP address (43.156.236.102) dan mewajibkan nama domain (FQDN).
-      // Jika pengguna saat ini mengakses lewat raw IP, alihkan secara mulus ke domain sslip.io VPS.
-      if (
-        providerName === "google" &&
-        typeof window !== "undefined" &&
-        window.location.hostname === "43.156.236.102"
-      ) {
-        window.location.href = `https://43.156.236.102.sslip.io${window.location.pathname}${window.location.search}`;
-        return;
-      }
-
       await loginWithOAuth(providerName);
       navigate(location.state?.from?.pathname || "/", { replace: true });
     } catch (err) {
@@ -955,19 +944,25 @@ export default function Login() {
                 </p>
                 <ol className="list-decimal list-inside space-y-1 pl-1 bg-canvas-sunken dark:bg-night-sunken p-3 rounded-2xl">
                   <li>
-                    Buka Dashboard Admin:{" "}
+                    Pastikan <strong>Client ID</strong> &amp; <strong>Client Secret</strong> sudah aktif di{" "}
                     <a
-                      href="http://127.0.0.1:8090/_/"
+                      href={pb.buildURL("/_/")}
                       target="_blank"
                       rel="noreferrer"
                       className="text-rose-600 dark:text-rose-400 font-medium inline-flex items-center gap-1 hover:underline"
                     >
-                      localhost:8090/_/ <ExternalLink size={11} />
-                    </a>
+                      Admin PocketBase <ExternalLink size={11} />
+                    </a>{" "}
+                    (Koleksi <strong>users</strong> &gt; <strong>OAuth2</strong>)
                   </li>
-                  <li>Masuk ke menu <strong>Settings</strong> &gt; <strong>Auth providers</strong></li>
-                  <li>Pilih <strong>{oauthHelpModal.provider === "google" ? "Google" : "GitHub"}</strong> dan aktifkan</li>
-                  <li>Masukkan <strong>Client ID</strong> &amp; <strong>Client Secret</strong> Anda</li>
+                  <li>
+                    Pastikan <strong>Authorization Callback URL</strong> di{" "}
+                    {oauthHelpModal.provider === "google" ? "Google Cloud Console" : "GitHub OAuth App"}{" "}
+                    diisi persis:
+                    <code className="block mt-1 px-2 py-1 rounded-lg bg-canvas-card dark:bg-night-card border border-line dark:border-night-line font-mono text-[11px] break-all select-all text-ink dark:text-stone-100">
+                      {pb.buildURL("/api/oauth2-redirect")}
+                    </code>
+                  </li>
                 </ol>
                 <p className="text-[11px] text-ink-faint pt-1">
                   Sementara itu, Anda dapat langsung masuk memakai formulir nama pengguna dan kata sandi.
