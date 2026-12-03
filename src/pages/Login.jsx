@@ -59,7 +59,7 @@ function GitHubIcon({ className = "w-4 h-4" }) {
  * reset kata sandi lewat email, dan PWA branding logo wedding rings.
  */
 export default function Login() {
-  const { login, register, loginWithOAuth, requestPasswordReset, isAuthed } = useAuth();
+  const { login, register, loginWithOAuth, requestPasswordReset, isAuthed, mustChangePassword } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const reduce = useReducedMotion();
@@ -151,7 +151,9 @@ export default function Login() {
   const [oauthHelpModal, setOauthHelpModal] = useState({ open: false, provider: "" });
 
   if (isAuthed) {
-    const to = location.state?.from?.pathname || "/";
+    const to = mustChangePassword
+      ? "/change-password"
+      : location.state?.from?.pathname || "/";
     return <Navigate to={to} replace />;
   }
 
@@ -160,8 +162,11 @@ export default function Login() {
     setError("");
     setBusy(true);
     try {
-      await login(identity.trim(), password);
-      navigate(location.state?.from?.pathname || "/", { replace: true });
+      const signedIn = await login(identity.trim(), password);
+      const nextRoute = signedIn?.must_change_password
+        ? "/change-password"
+        : location.state?.from?.pathname || "/";
+      navigate(nextRoute, { replace: true });
     } catch (err) {
       setError(
         err?.response?.message ||

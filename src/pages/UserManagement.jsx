@@ -119,6 +119,7 @@ export default function UserManagement() {
         passwordConfirm: tempPassword,
         app_role: addForm.role,
         couple: couple?.id,
+        must_change_password: true,
       };
 
       if (addForm.role === "couple" && addForm.partnerRole !== "None") {

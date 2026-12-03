@@ -151,6 +151,7 @@ export async function createOrResetFriendAccount({
     record = await pbClient.collection("users").update(existingUser.id, {
       password: tempPassword,
       passwordConfirm: tempPassword,
+      must_change_password: true,
     });
   } else {
     // Buat record baru dengan role "owner" agar teman memiliki ruang pernikahan sendiri
@@ -162,6 +163,7 @@ export async function createOrResetFriendAccount({
       password: tempPassword,
       passwordConfirm: tempPassword,
       app_role: "owner",
+      must_change_password: true,
     });
   }
 

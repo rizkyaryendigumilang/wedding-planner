@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import pb from "./pocketbase";
+import { requiresPasswordChange, validateFirstPasswordChange } from "./passwordPolicy";
 
 /**
  * AuthContext
@@ -212,6 +213,43 @@ export function AuthProvider({ children }) {
     await pb.collection("users").confirmVerification(token);
   }, []);
 
+  /**
+   * Menyelesaikan penggantian kata sandi wajib saat login pertama memakai
+   * kata sandi sementara. PocketBase otomatis memutar tokenKey saat password
+   * berubah, sehingga kita langsung autentikasi ulang memakai kata sandi baru.
+   */
+  const completeFirstPasswordChange = useCallback(
+    async ({ oldPassword, newPassword, newPasswordConfirm }) => {
+      const activeUser = pb.authStore.record;
+      if (!activeUser?.id) {
+        throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+      }
+
+      const check = validateFirstPasswordChange({
+        oldPassword,
+        newPassword,
+        newPasswordConfirm,
+      });
+      if (!check.valid) {
+        throw new Error(check.error);
+      }
+
+      await pb.collection("users").update(activeUser.id, {
+        oldPassword,
+        password: newPassword,
+        passwordConfirm: newPasswordConfirm,
+        must_change_password: false,
+      });
+
+      const identity = activeUser.email || activeUser.username;
+      const refreshed = await pb.collection("users").authWithPassword(identity, newPassword);
+      const nextRecord = refreshed?.record || pb.authStore.record || null;
+      setUser(nextRecord);
+      return nextRecord;
+    },
+    []
+  );
+
   const getAuthMethods = useCallback(async () => {
     try {
       return await pb.collection("users").listAuthMethods();
@@ -284,6 +322,7 @@ export function AuthProvider({ children }) {
       canViewBudget,
       isDemo,
       demoDaysLeft,
+      mustChangePassword: requiresPasswordChange(user),
       /** Nama yang layak ditampilkan — username lebih dikenali daripada email. */
       displayName: user?.name || user?.username || user?.email || "Pemilik",
       login,
@@ -293,6 +332,7 @@ export function AuthProvider({ children }) {
       confirmPasswordReset,
       requestVerification,
       confirmVerification,
+      completeFirstPasswordChange,
       getAuthMethods,
       logout,
     };
@@ -306,6 +346,7 @@ export function AuthProvider({ children }) {
     confirmPasswordReset,
     requestVerification,
     confirmVerification,
+    completeFirstPasswordChange,
     getAuthMethods,
     logout,
   ]);

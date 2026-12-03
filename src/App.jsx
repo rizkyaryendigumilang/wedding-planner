@@ -31,6 +31,7 @@ const ServerError = lazy(() => import("./pages/system/ServerError"));
 const Maintenance = lazy(() => import("./pages/system/Maintenance"));
 const OfflineView = lazy(() => import("./pages/system/OfflineView"));
 const Login = lazy(() => import("./pages/Login"));
+const ForceChangePassword = lazy(() => import("./pages/ForceChangePassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -44,14 +45,20 @@ function PageLoader() {
 }
 
 /** Semua rute di bawah ini hanya untuk pengguna yang sudah masuk. */
-function RequireAuth({ children }) {
-  const { isAuthed, ready } = useAuth();
+function RequireAuth({ children, allowPasswordChange = false }) {
+  const { isAuthed, ready, mustChangePassword } = useAuth();
   const location = useLocation();
 
   // Tunggu pemeriksaan sesi tersimpan agar tidak "berkedip" ke halaman login.
   if (!ready) return null;
 
   if (!isAuthed) return <Navigate to="/login" replace state={{ from: location }} />;
+
+  // Paksa pengguna yang login dengan temporary password mengganti kata sandi terlebih dahulu.
+  if (mustChangePassword && !allowPasswordChange) {
+    return <Navigate to="/change-password" replace />;
+  }
+
   return children;
 }
 
@@ -67,6 +74,14 @@ function AppRoutes() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route
+          path="/change-password"
+          element={
+            <RequireAuth allowPasswordChange>
+              <ForceChangePassword />
+            </RequireAuth>
+          }
+        />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route
